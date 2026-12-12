@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esaa – Galeri Karya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#e9eef2; --card:#f7f9fb; --ink:#17212b; --muted:#566676; --line:#c6d0d8; --accent:#2a4fd6; --accent-ink:#ffffff;
+  --c-video:#d9e2ff; --c-kode:#d6efe6; --c-3d:#f1e2d3; --c-tulisan:#e6dcf0;
+  --glyph:#17212b;
+  --font:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#10161c; --card:#18212a; --ink:#e7edf2; --muted:#98a8b6; --line:#2b3844; --accent:#7f9bff; --accent-ink:#10161c;
+    --c-video:#22305c; --c-kode:#1d3d33; --c-3d:#4a3425; --c-tulisan:#3a2d4a;
+    --glyph:#e7edf2;
+  }
+}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.55;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:64px 0 28px}
+h1{font-size:clamp(3rem,10vw,6.5rem);line-height:.95;margin:0 0 18px;font-weight:800;letter-spacing:-.03em}
+.lead{max-width:34rem;font-size:1.15rem;color:var(--muted);margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:32px 0 20px}
+.chip{font:inherit;font-size:.95rem;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.count{margin-left:auto;color:var(--muted);font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;padding-bottom:48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.cover{aspect-ratio:16/9;display:grid;place-items:center}
+.cover svg{width:56px;height:56px;stroke:var(--glyph);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.meta{font-size:.9rem;color:var(--muted)}
+.card h2{font-size:1.2rem;margin:0;line-height:1.25}
+.card p{margin:0;font-size:1rem}
+.card details{margin-top:auto;padding-top:6px}
+summary{cursor:pointer;color:var(--accent);font-size:.95rem}
+details p{margin-top:8px;color:var(--muted)}
+.empty{grid-column:1/-1;padding:40px 0;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:.95rem}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Esaa</h1>
+    <p class="lead">Kumpulan karya dan perjalanan belajar saya: video, kode, 3D, dan tulisan.</p>
+  </header>
+
+  <div class="bar" id="filters" role="group" aria-label="Saring berdasarkan kategori"></div>
+  <main class="grid" id="grid" aria-live="polite"></main>
+
+  <footer>
+    Ingin berkolaborasi? Hubungi saya di <a href="mailto:emailkamu@contoh.com">emailkamu@contoh.com</a>
+  </footer>
+</div>
+
+<script>
+/* ============ TAMBAH / EDIT KARYA DI SINI ============
+   Salin satu blok { ... }, lalu ubah isinya.
+   kategori: "Video" | "Kode" | "3D" | "Tulisan" (boleh buat kategori baru)
+   status: "Selesai" | "Berjalan" | "Rencana"
+   detail: teks tambahan yang muncul saat kartu dibuka (boleh dikosongkan) */
+const karya = [
+  { judul:"Klinik Sehat", kategori:"Kode", status:"Berjalan",
+    ringkas:"Sistem manajemen klinik dengan alur kerja untuk pasien, admin, dokter, dan apoteker.",
+    detail:"Isi dengan teknologi yang dipakai, fitur utama, dan tautan repositori." },
+  { judul:"Makalah Keuangan Koperasi Sekolah", kategori:"Tulisan", status:"Selesai",
+    ringkas:"Perencanaan jadwal dan anggaran aplikasi pencatatan keuangan memakai PERT, Z-Score, WBS, dan RAB.",
+    detail:"Hasil utama: peluang selesai tepat waktu 97,78% dan RAB Rp18.320.500." },
+  { judul:"Proyek Video di Premiere Pro", kategori:"Video", status:"Berjalan",
+    ringkas:"Editing dengan transisi, color grading, dan teks, memakai footage rekaman OBS.",
+    detail:"Tambahkan tautan YouTube setelah videonya diunggah." },
+  { judul:"Eksperimen AMV Beat-Sync", kategori:"Video", status:"Rencana",
+    ringkas:"Efek aura dan partikel yang disinkronkan dengan ketukan musik di After Effects.",
+    detail:"" },
+  { judul:"Game Roblox Solo", kategori:"Kode", status:"Rencana",
+    ringkas:"Rencana membuat game Roblox sendirian dengan jadwal kerja berbasis PERT.",
+    detail:"" },
+  { judul:"Belajar Blender", kategori:"3D", status:"Berjalan",
+    ringkas:"Latihan membuat model dan konten 3D di Blender.",
+    detail:"Ganti dengan render pertamamu begitu sudah ada." }
+];
+
+/* Gambar sampul: ganti dengan foto/render sendiri bila ada, misalnya
+   tambahkan  gambar:"gambar/nama-file.jpg"  pada karya (lihat fungsi buatKartu). */
+
+const ikon = {
+  "Video":'<polygon points="9,6 19,12 9,18"/><rect x="3" y="4" width="18" height="16" rx="2"/>',
+  "Kode":'<polyline points="8,7 3,12 8,17"/><polyline points="16,7 21,12 16,17"/><line x1="14" y1="5" x2="10" y2="19"/>',
+  "3D":'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/>',
+  "Tulisan":'<line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="13" y2="17"/>'
+};
+const warna = {"Video":"var(--c-video)","Kode":"var(--c-kode)","3D":"var(--c-3d)","Tulisan":"var(--c-tulisan)"};
+const NS = "http://www.w3.org/2000/svg";
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+
+function buatKartu(k){
+  const card = el("article","card");
+  const cover = el("div","cover");
+  cover.style.background = warna[k.kategori] || "var(--line)";
+  if (k.gambar){
+    const img = new Image(); img.src = k.gambar; img.alt = k.judul;
+    img.style.cssText = "width:100%;height:100%;object-fit:cover";
+    cover.appendChild(img);
+  } else {
+    const svg = document.createElementNS(NS,"svg");
+    svg.setAttribute("viewBox","0 0 24 24"); svg.setAttribute("aria-hidden","true");
+    svg.innerHTML = ikon[k.kategori] || ikon["Tulisan"];
+    cover.appendChild(svg);
+  }
+  const body = el("div","body");
+  body.appendChild(el("div","meta", k.kategori + " • " + k.status));
+  body.appendChild(el("h2",null,k.judul));
+  body.appendChild(el("p",null,k.ringkas));
+  if (k.detail){
+    const d = el("details");
+    d.appendChild(el("summary",null,"Lihat detail"));
+    d.appendChild(el("p",null,k.detail));
+    body.appendChild(d);
+  }
+  card.append(cover, body);
+  return card;
+}
+
+const grid = document.getElementById("grid");
+const bar = document.getElementById("filters");
+const kategoriList = ["Semua", ...new Set(karya.map(k => k.kategori))];
+let aktif = "Semua";
+const hitung = el("span","count");
+
+function tampil(){
+  grid.replaceChildren();
+  const daftar = karya.filter(k => aktif === "Semua" || k.kategori === aktif);
+  if (!daftar.length) grid.appendChild(el("p","empty","Belum ada karya di kategori ini."));
+  daftar.forEach(k => grid.appendChild(buatKartu(k)));
+  hitung.textContent = daftar.length + " karya";
+  bar.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.k === aktif)));
+}
+
+kategoriList.forEach(nama => {
+  const b = el("button","chip",nama);
+  b.type = "button"; b.dataset.k = nama;
+  b.addEventListener("click", () => { aktif = nama; tampil(); });
+  bar.appendChild(b);
+});
+bar.appendChild(hitung);
+tampil();
+</script>
+</body>
+</html>
